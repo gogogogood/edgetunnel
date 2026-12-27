@@ -1,15 +1,19 @@
 name: Deploy edgetunnel to Cloudflare Pages
 
 on:
-  workflow_run:
-    workflows: ["Upstream Sync"]
-    types: [completed]
+  # 上游 sync.yml 只有真正有新提交时才 push main，因此此触发器仅在代码更新时部署
+  push:
+    branches: [main]
+    paths: ['_worker.js']
   workflow_dispatch:
+
+concurrency:
+  group: pages-xulu1-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
