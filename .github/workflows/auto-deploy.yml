@@ -1,0 +1,26 @@
+name: Deploy edgetunnel to Cloudflare Pages
+
+on:
+  workflow_run:
+    workflows: ["Upstream Sync"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Prepare worker directory
+        run: |
+          mkdir -p dist
+          cp _worker.js dist/_worker.js
+      - name: Deploy to Pages project xulu1
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=xulu1 --branch=main
